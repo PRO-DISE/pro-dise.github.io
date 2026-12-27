@@ -985,7 +985,7 @@
     </div>
   </div>
 
-  <script>
+    <script>
     // Theme toggle + OS sync
     const root = document.documentElement;
     const toggleBtn = document.getElementById('themeToggle');
@@ -1023,59 +1023,36 @@
 
     const VIDEO_MODES = {
       '16x9': {
-        src: 'images/monedger-showcase-16x9.mp4',
+        sources: ['images/monedger-showcase-16x9.mp4', 'images/monedger-showcase-16x9.webm'],
         label: 'Widescreen Showcase (16:9)',
         ratioClass: 'ratio-16x9'
       },
       '3x4': {
-        src: 'images/monedger-showcase-3x4.mp4',
+        sources: ['images/monedger-showcase-3x4.mp4'],
         label: 'Adaptive Showcase (3:4)',
         ratioClass: 'ratio-3x4'
       },
       '9x16': {
-        src: 'images/monedger-showcase-9x16.webm',
+        sources: ['images/monedger-showcase-9x16.mp4', 'images/monedger-showcase-9x16.webm'],
         label: 'Portrait Showcase (9:16)',
         ratioClass: 'ratio-9x16'
       }
     };
 
     let activeMode = null;
+    let sourceIndex = 0;
     let resizeTimer = null;
 
     function getTargetMode() {
-      const ratio = window.innerWidth / winder.innerHeight;
+      const ratio = window.innerWidth / window.innerHeight;
       if (ratio < 0.72) return '9x16';
       if (ratio >= 1.25) return '16x9';
       return '3x4';
     }
 
-    const canPlayWebM =
-      videoEl.canPlayType('video/webm; codecs="vp9"') !== '' ||
-      videoEl.canPlayType('video/webm') !== '';
-
-    let activeMode = null;
-    let resizeTimer = null;
-
-    function getTargetMode() {
-      const ratio = window.innerWidth / window.innerHeight;
-      if (ratio < 0.72) return canPlayWebM ? '9x16' : '3x4';
-      if (ratio >= 1.25) return canPlayWebM ? '16x9' : '3x4';
-      return '3x4';
-    }
-
-    function applyVideoMode(mode, preservePlayback) {
-      if (mode === activeMode) return;
-
-      const config = VIDEO_MODES[mode];
-      const savedTime = preservePlayback ? videoEl.currentTime : 0;
-      const wasPlaying = preservePlayback && !videoEl.paused && !videoEl.ended;
-
-      activeMode = mode;
-      videoStage.classList.remove('ratio-16x9', 'ratio-3x4', 'ratio-9x16');
-      videoStage.classList.add(config.ratioClass);
-      formatLabel.textContent = config.label;
-
-      videoEl.src = savedTime > 0 ? config.src : config.src + '#t=0.1';
+    function loadCurrentSource(savedTime, wasPlaying) {
+      const src = VIDEO_MODES[activeMode].sources[sourceIndex];
+      videoEl.src = savedTime > 0 ? src : src + '#t=0.1';
       videoEl.load();
 
       if (savedTime > 0 || wasPlaying) {
@@ -1092,8 +1069,29 @@
       }
     }
 
+    function applyVideoMode(mode, preservePlayback) {
+      if (mode === activeMode) return;
+
+      const config = VIDEO_MODES[mode];
+      const savedTime = preservePlayback ? videoEl.currentTime : 0;
+      const wasPlaying = preservePlayback && !videoEl.paused && !videoEl.ended;
+
+      activeMode = mode;
+      sourceIndex = 0;
+      videoStage.classList.remove('ratio-16x9', 'ratio-3x4', 'ratio-9x16');
+      videoStage.classList.add(config.ratioClass);
+      formatLabel.textContent = config.label;
+
+      loadCurrentSource(savedTime, wasPlaying);
+    }
+
     videoEl.addEventListener('error', () => {
-      if (activeMode !== '3x4') {
+      if (!activeMode) return;
+      const sources = VIDEO_MODES[activeMode].sources;
+      if (sourceIndex + 1 < sources.length) {
+        sourceIndex += 1;
+        loadCurrentSource(0, false);
+      } else if (activeMode !== '3x4') {
         applyVideoMode('3x4', false);
       }
     });
