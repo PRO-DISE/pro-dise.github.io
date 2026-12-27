@@ -8,7 +8,7 @@
   <link rel="icon" type="image/png" href="images/Monedger-icon.png" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Google+Sans+Flex:opsz,slnt,wght,ROND@6..144,-10..0,100..1000,0..100&display=swap" rel="stylesheet" />
 
   <!-- Prevent theme flash on load -->
   <script>
@@ -50,6 +50,7 @@
       --radius-lg: 32px;
       --radius-pill: 999px;
       --nav-bg: rgba(247, 243, 234, 0.84);
+      --font-sans: 'Google Sans Flex', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
     }
 
     [data-theme="dark"] {
@@ -83,7 +84,9 @@
     html { scroll-behavior: smooth; }
 
     body {
-      font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      font-family: var(--font-sans);
+      font-optical-sizing: auto;
+      font-variation-settings: "ROND" 100;
       background-color: var(--bg);
       color: var(--text);
       line-height: 1.65;
@@ -91,10 +94,21 @@
       -webkit-font-smoothing: antialiased;
     }
 
+    button, input {
+      font-family: inherit;
+      font-variation-settings: inherit;
+    }
+
     h1, h2, h3, .display-font {
-      font-family: 'Outfit', 'Plus Jakarta Sans', sans-serif;
+      font-family: var(--font-sans);
       letter-spacing: -0.02em;
       line-height: 1.12;
+    }
+
+    code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-variation-settings: normal;
+      font-size: 0.9em;
     }
 
     a { color: inherit; text-decoration: none; }
@@ -130,7 +144,7 @@
       display: inline-flex;
       align-items: center;
       gap: 10px;
-      font-family: 'Outfit', sans-serif;
+      font-family: var(--font-sans);
       font-weight: 800;
       font-size: 1.18rem;
       letter-spacing: 0.04em;
