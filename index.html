@@ -360,7 +360,7 @@
       font-size: 1rem;
     }
 
-    /* Showcase Video */
+    /* Adaptive Showcase Video */
     .video-card {
       background: var(--surface);
       border: 1px solid var(--border);
@@ -378,22 +378,22 @@
       display: flex;
       align-items: center;
       justify-content: center;
-      transition: width 0.25s ease, aspect-ratio 0.25s ease;
+      transition: max-width 0.25s ease;
     }
 
     .video-stage.ratio-16x9 {
       aspect-ratio: 16 / 9;
-      width: min(100%, calc(76vh * 16 / 9));
+      max-width: min(100%, calc(76vh * 16 / 9));
     }
 
     .video-stage.ratio-3x4 {
       aspect-ratio: 3 / 4;
-      width: min(100%, calc(76vh * 3 / 4));
+      max-width: min(100%, calc(76vh * 3 / 4));
     }
 
     .video-stage.ratio-9x16 {
       aspect-ratio: 9 / 16;
-      width: min(100%, calc(76vh * 9 / 16));
+      max-width: min(100%, calc(76vh * 9 / 16));
     }
 
     .video-stage video {
@@ -590,26 +590,6 @@
       gap: 24px;
     }
 
-    .footer-logo-wrap {
-      display: inline-flex;
-      align-items: center;
-      padding: 8px 14px;
-      border-radius: 16px;
-      background: transparent;
-      transition: background-color 0.25s ease;
-    }
-
-    /* Keep black text on PRODISE logo crisp in dark mode */
-    [data-theme="dark"] .footer-logo-wrap {
-      background: #F7F3EA;
-    }
-
-    .footer-logo-wrap img {
-      height: 36px;
-      width: auto;
-      object-fit: contain;
-    }
-
     .footer-links {
       display: flex;
       flex-wrap: wrap;
@@ -741,7 +721,12 @@
           </div>
 
           <div class="app-lockup">
-            <img class="app-icon" src="images/Monedger-icon.png" alt="Monedger App Icon" />
+            <img
+              class="app-icon"
+              src="images/Monedger-icon.png"
+              onerror="if(!this.dataset.fb){this.dataset.fb=1;this.src='images/monedger-icon.png';}"
+              alt="Monedger App Icon"
+            />
             <div>
               <div style="font-size:0.85rem;font-weight:700;color:var(--text-muted);text-transform:uppercase;letter-spacing:0.08em;">Monedger for Android</div>
               <div style="font-size:0.92rem;color:var(--text-muted);">by Jerick Paraiso (PRODISE)</div>
@@ -788,7 +773,7 @@
         </div>
 
         <div class="video-card">
-          <div class="video-stage ratio 16x9" id="videoStage">
+          <div class="video-stage ratio-16x9" id="videoStage">
             <video id="showcaseVideo" controls playsinline preload="metadata"></video>
           </div>
           <div class="video-caption">
@@ -970,9 +955,10 @@
   <footer>
     <div class="container">
       <div class="footer-inner">
-        <div class="footer-logo-wrap">
-          <img src="images/prodise-logo(2).png" alt="PRODISE" />
-        </div>
+        <a href="#top" class="brand" aria-label="PRODISE Home">
+          <img src="images/prodise-logo-no-name.png" alt="PRODISE Mark" />
+          <span>PRODISE</span>
+        </a>
 
         <div class="footer-links">
           <a href="#showcase">Showcase</a>
@@ -985,7 +971,7 @@
 
       <div class="footer-copy">
         <span>© 2026 Jerick Paraiso (PRODISE). All rights reserved.</span>
-        <span>Monedger • <code>beta</code></span>
+        <span>Monedger • <code>v0.1.0-beta</code></span>
       </div>
     </div>
   </footer>
@@ -1030,7 +1016,7 @@
       }
     });
 
-    // Responsive Video Showcase (Desktop 16:9 WebM, Mobile 9:16 WebM, universal 3:4 MP4 fallback)
+    // Responsive Video Showcase (Adapts live between 16:9, 3:4, and 9:16)
     const videoEl = document.getElementById('showcaseVideo');
     const videoStage = document.getElementById('videoStage');
     const formatLabel = document.getElementById('videoFormatLabel');
@@ -1048,14 +1034,14 @@
       },
       '9x16': {
         src: 'images/monedger-showcase-9x16.webm',
-        label: 'portrait Showcase (9:16)',
+        label: 'Portrait Showcase (9:16)',
         ratioClass: 'ratio-9x16'
       }
     };
 
-    const canPlayWebM = 
-      videoEl.canplayType('video/webm; codecs="vp9") !== '' ||
-      videoEl.canPlaytype('video/webm') !== '';
+    const canPlayWebM =
+      videoEl.canPlayType('video/webm; codecs="vp9"') !== '' ||
+      videoEl.canPlayType('video/webm') !== '';
 
     let activeMode = null;
     let resizeTimer = null;
@@ -1064,21 +1050,21 @@
       const ratio = window.innerWidth / window.innerHeight;
       if (ratio < 0.72) return canPlayWebM ? '9x16' : '3x4';
       if (ratio >= 1.25) return canPlayWebM ? '16x9' : '3x4';
+      return '3x4';
     }
 
-    funstion applyVideoMode(mode, preservePlayback) {
+    function applyVideoMode(mode, preservePlayback) {
       if (mode === activeMode) return;
 
       const config = VIDEO_MODES[mode];
-      const savedTime = preservePlayback ? videoEl.currentTime ; 0;
+      const savedTime = preservePlayback ? videoEl.currentTime : 0;
       const wasPlaying = preservePlayback && !videoEl.paused && !videoEl.ended;
 
       activeMode = mode;
       videoStage.classList.remove('ratio-16x9', 'ratio-3x4', 'ratio-9x16');
       videoStage.classList.add(config.ratioClass);
-      formatLabel.textContext = config.label;
+      formatLabel.textContent = config.label;
 
-      // Append #t=0.1 on initial load so the browser renders the real first frame
       videoEl.src = savedTime > 0 ? config.src : config.src + '#t=0.1';
       videoEl.load();
 
@@ -1096,14 +1082,12 @@
       }
     }
 
-    // Fallback to 3:4 MP4 if WebM fails to load or decode
     videoEl.addEventListener('error', () => {
       if (activeMode !== '3x4') {
         applyVideoMode('3x4', false);
       }
     });
 
-    // Initial load + live resize adaptation
     applyVideoMode(getTargetMode(), false);
 
     window.addEventListener('resize', () => {
@@ -1112,31 +1096,6 @@
         applyVideoMode(getTargetMode(), true);
       }, 200);
     });
-
-    function initShowcaseVideo() {
-      const canWebM = videoEl.canPlayType('video/webm; codecs="vp9"') !== '' || videoEl.canPlayType('video/webm') !== '';
-      const isMobile = window.innerWidth < 640;
-
-      videoEl.innerHTML = '';
-
-      if (canWebM) {
-        const primarySrc = document.createElement('source');
-        primarySrc.src = isMobile ? 'images/monedger-showcase-9x16.webm' : 'images/monedger-showcase-16x9.webm';
-        primarySrc.type = 'video/webm';
-        videoEl.appendChild(primarySrc);
-        formatLabel.textContent = isMobile ? 'Portrait Showcase (9:16)' : 'Widescreen Showcase (16:9)';
-      } else {
-        formatLabel.textContent = 'Showcase (MP4)';
-      }
-
-      const fallbackSrc = document.createElement('source');
-      fallbackSrc.src = 'images/monedger-showcase-3x4.mp4';
-      fallbackSrc.type = 'video/mp4';
-      videoEl.appendChild(fallbackSrc);
-
-      videoEl.load();
-    }
-    initShowcaseVideo();
 
     // Screenshot Lightbox
     const lightbox = document.getElementById('lightbox');
