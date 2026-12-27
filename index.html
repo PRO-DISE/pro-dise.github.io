@@ -371,17 +371,34 @@
 
     .video-stage {
       width: 100%;
+      margin: 0 auto;
       border-radius: 22px;
       overflow: hidden;
       background: #0D1117;
       display: flex;
       align-items: center;
       justify-content: center;
+      transition: width 0.25s ease, aspect-ratio 0.25s ease;
+    }
+
+    .video-stage.ratio-16x9 {
+      aspect-ratio: 16 / 9;
+      width: min(100%, calc(76vh * 16 / 9));
+    }
+
+    .video-stage.ratio-3x4 {
+      aspect-ratio: 3 / 4;
+      width: min(100%, calc(76vh * 3 / 4));
+    }
+
+    .video-stage.ratio-9x16 {
+      aspect-ratio: 9 / 16;
+      width: min(100%, calc(76vh * 9 / 16));
     }
 
     .video-stage video {
       width: 100%;
-      max-height: 76vh;
+      height: 100%;
       object-fit: contain;
       display: block;
     }
@@ -771,8 +788,8 @@
         </div>
 
         <div class="video-card">
-          <div class="video-stage">
-            <video id="showcaseVideo" controls playsinline preload="metadata" poster="images/screen-1-unified-dashboard.png"></video>
+          <div class="video-stage ratio 16x9" id="videoStage">
+            <video id="showcaseVideo" controls playsinline preload="metadata"></video>
           </div>
           <div class="video-caption">
             <span>Automatically adapts video format for desktop and mobile screens.</span>
@@ -1015,7 +1032,86 @@
 
     // Responsive Video Showcase (Desktop 16:9 WebM, Mobile 9:16 WebM, universal 3:4 MP4 fallback)
     const videoEl = document.getElementById('showcaseVideo');
+    const videoStage = document.getElementById('videoStage');
     const formatLabel = document.getElementById('videoFormatLabel');
+
+    const VIDEO_MODES = {
+      '16x9': {
+        src: 'images/monedger-showcase-16x9.webm',
+        label: 'Widescreen Showcase (16:9)',
+        ratioClass: 'ratio-16x9'
+      },
+      '3x4': {
+        src: 'images/monedger-showcase-3x4.mp4',
+        label: 'Adaptive Showcase (3:4)',
+        ratioClass: 'ratio-3x4'
+      },
+      '9x16': {
+        src: 'images/monedger-showcase-9x16.webm',
+        label: 'portrait Showcase (9:16)',
+        ratioClass: 'ratio-9x16'
+      }
+    };
+
+    const canPlayWebM = 
+      videoEl.canplayType('video/webm; codecs="vp9") !== '' ||
+      videoEl.canPlaytype('video/webm') !== '';
+
+    let activeMode = null;
+    let resizeTimer = null;
+
+    function getTargetMode() {
+      const ratio = window.innerWidth / window.innerHeight;
+      if (ratio < 0.72) return canPlayWebM ? '9x16' : '3x4';
+      if (ratio >= 1.25) return canPlayWebM ? '16x9' : '3x4';
+    }
+
+    funstion applyVideoMode(mode, preservePlayback) {
+      if (mode === activeMode) return;
+
+      const config = VIDEO_MODES[mode];
+      const savedTime = preservePlayback ? videoEl.currentTime ; 0;
+      const wasPlaying = preservePlayback && !videoEl.paused && !videoEl.ended;
+
+      activeMode = mode;
+      videoStage.classList.remove('ratio-16x9', 'ratio-3x4', 'ratio-9x16');
+      videoStage.classList.add(config.ratioClass);
+      formatLabel.textContext = config.label;
+
+      // Append #t=0.1 on initial load so the browser renders the real first frame
+      videoEl.src = savedTime > 0 ? config.src : config.src + '#t=0.1';
+      videoEl.load();
+
+      if (savedTime > 0 || wasPlaying) {
+        const restoreState = () => {
+          videoEl.removeEventListener('loadedmetadata', restoreState);
+          if (savedTime > 0 && savedTime < videoEl.duration) {
+            videoEl.currentTime = savedTime;
+          }
+          if (wasPlaying) {
+            videoEl.play().catch(() => {});
+          }
+        };
+        videoEl.addEventListener('loadedmetadata', restoreState);
+      }
+    }
+
+    // Fallback to 3:4 MP4 if WebM fails to load or decode
+    videoEl.addEventListener('error', () => {
+      if (activeMode !== '3x4') {
+        applyVideoMode('3x4', false);
+      }
+    });
+
+    // Initial load + live resize adaptation
+    applyVideoMode(getTargetMode(), false);
+
+    window.addEventListener('resize', () => {
+      clearTimeout(resizeTimer);
+      resizeTimer = setTimeout(() => {
+        applyVideoMode(getTargetMode(), true);
+      }, 200);
+    });
 
     function initShowcaseVideo() {
       const canWebM = videoEl.canPlayType('video/webm; codecs="vp9"') !== '' || videoEl.canPlayType('video/webm') !== '';
