@@ -1023,7 +1023,7 @@
 
     const VIDEO_MODES = {
       '16x9': {
-        src: 'images/monedger-showcase-16x9.webm',
+        src: 'images/monedger-showcase-16x9.mp4',
         label: 'Widescreen Showcase (16:9)',
         ratioClass: 'ratio-16x9'
       },
@@ -1038,6 +1038,16 @@
         ratioClass: 'ratio-9x16'
       }
     };
+
+    let activeMode = null;
+    let resizeTimer = null;
+
+    function getTargetMode() {
+      const ratio = window.innerWidth / winder.innerHeight;
+      if (ratio < 0.72) return '9x16';
+      if (ratio >= 1.25) return '16x9';
+      return '3x4';
+    }
 
     const canPlayWebM =
       videoEl.canPlayType('video/webm; codecs="vp9"') !== '' ||
