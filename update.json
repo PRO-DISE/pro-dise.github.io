@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "latestVersionCode": 77,
+  "latestVersionName": "0.2.0-beta",
+  "releaseDate": "2026-12-29",
+  "releaseType": "Minor",
+  "apkFileName": "Monedger-0.2.0-code77-release.apk",
+  "apkSizeBytes": 76543210,
+  "sha256": "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef",
+  "downloadUrl": "https://github.com/PRO-DISE/monedger-releases/releases/download/v0.2.0-beta/Monedger-0.2.0-code77-release.apk",
+  "releaseNotesUrl": "https://github.com/PRO-DISE/monedger-releases/releases/tag/v0.2.0-beta",
+  "highlights": [
+    "Shareable minimalist digital receipt cards with Suki tier themes and QR footer",
+    "Zero-permission 3-step Philippine Service Area picker with localized billers and Updates",
+    "Zero-permission In-App Update Sheet with SHA-256 checksum preview"
+  ]
+}
